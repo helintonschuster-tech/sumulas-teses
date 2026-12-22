@@ -162,9 +162,9 @@ const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 /* tamanho da letra: vale para este aparelho; mantém na tela o item que estava sendo lido */
 const FZ=[.9,1,1.15,1.3,1.45,1.6];let fz=FZ.indexOf(+LS.get('ep-st-fonte',1));if(fz<0)fz=1;
 function fonte(n){const v=FZ[fz=Math.max(0,Math.min(FZ.length-1,n))],h=document.documentElement,a=[...document.querySelectorAll('.it,.ov')].find(x=>x.offsetParent&&x.getBoundingClientRect().bottom>90),R=a&&a.getBoundingClientRect();
- h.style.setProperty('--fz',v);h.toggleAttribute('data-g',v>=1.3);LS.set('ep-st-fonte',v);
+ h.style.overflowAnchor='none';h.style.setProperty('--fz',v);h.toggleAttribute('data-g',v>=1.3);LS.set('ep-st-fonte',v);
  document.querySelectorAll('.tam').forEach(t=>{t.querySelector('b').textContent=Math.round(v*100)+'%';t.querySelector('[data-fz="-1"]').disabled=!fz;t.querySelector('[data-fz="1"]').disabled=fz===FZ.length-1});
- if(a&&scrollY>0){const n=a.getBoundingClientRect();scrollBy({top:n.top-(R.top<0?R.top*n.height/R.height:R.top),behavior:'instant'})}}
+ if(a&&scrollY>0){const n=a.getBoundingClientRect();scrollBy({top:n.top-(R.top<0?R.top*n.height/R.height:R.top),behavior:'instant'})}requestAnimationFrame(()=>requestAnimationFrame(()=>h.style.overflowAnchor=''))}
 fonte(fz);document.querySelectorAll('[data-fz]').forEach(b=>b.onclick=e=>{e.stopPropagation();fonte(fz+ +b.dataset.fz)});
 let read=LS.get('ep-st-lidas',{}),notes=LS.get('ep-st-notas',{});
 let st={m:null,t:'all',s:'all',q:'',o:'vezes',sc:false},closed=new Set();
