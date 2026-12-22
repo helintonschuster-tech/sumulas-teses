@@ -113,7 +113,7 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:3px}
 .src{font-size:11px;font-weight:600;color:var(--accent);display:block;margin-bottom:5px}
 .dod{white-space:pre-line;overflow-wrap:anywhere}
 .dod.cut{max-height:21em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-.nav button.fl{color:var(--accent)}
+
 @media(max-width:900px){
  .side{transform:translateX(-103%);transition:transform .2s;width:min(304px,86vw)}
  body.nav-open .side{transform:none}body.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:15}
@@ -140,7 +140,6 @@ mark{background:var(--accent-soft);color:var(--accent);border-radius:3px}
 <main><button class="menu" id="menu">☰ Matérias</button><div class="wrap" id="app"></div></main>
 <script id="DATA" type="application/json">__DADOS__</script>
 <script>
-const ORIG='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const D=JSON.parse(document.getElementById('DATA').textContent),I=D.itens,A=D.assuntos,M=Object.keys(A).filter(m=>I.some(i=>i.m===m));
 const SIT={valida:'Válida',parcial:'Superada em parte',superada:'Superada',cancelada:'Cancelada'};
 const $=(s,e=document)=>e.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -152,7 +151,7 @@ const idx=()=>I.forEach(i=>i.k=norm([i.r,i.e,i.c,(i.f||[]).join(' '),i.a,i.x||''
 const REP=i=>i.sm&&!i.rl;const pass=(i,all)=>(!REP(i)||st.t==='tese'||!!st.q||(st.s!=='all'))&&(all||!st.m||i.m===st.m)&&(st.t==='all'||i.t===st.t)&&(st.s==='all'||i.s===st.s)&&(!st.fo||(st.fo==='qs'?!!D.qs[i.id]||D.qe.includes(i.id):st.fo==='dod'?!!(dod[i.id]||dod[i.sm]):!dod[i.id]&&!dod[i.sm]&&!D.bus[i.id]&&!D.blog[i.id]&&!D.nota[i.id]))&&(!st.sc||i.p.some(p=>p.startsWith('SC')))&&(!st.q||norm(st.q).split(/\s+/).every(w=>i.k.includes(w)));
 const nx=n=>n+'x';
 function hl(t){t=esc(t);if(st.q.trim().length>2){const w=st.q.trim().split(/\s+/).filter(x=>x.length>2).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(w.length)t=t.replace(new RegExp('('+w.join('|')+')(?![^<]*>)(?![^&\\s]*;)','gi'),'<mark>$1</mark>')}return t}
-function nav(){const cnt=m=>I.filter(i=>i.m===m&&!REP(i)).length;$('#nav').innerHTML=`<button data-m="" class="${st.m||fila?'':'on'}"><span>Visão geral</span><span class="tag">${I.filter(i=>!REP(i)).length}</span></button><button data-fila class="fl ${fila?'on':''}"><span>Copiar do Buscador</span><span class="tag">${I.filter(i=>dod[i.id]).length}</span></button><div class="nav-l">Matérias</div>`+M.map(m=>`<button data-m="${esc(m)}" class="${st.m===m?'on':''}"><span>${esc(m)}</span><span class="tag">${cnt(m)}</span></button>`).join('')}
+function nav(){const cnt=m=>I.filter(i=>i.m===m&&!REP(i)).length;$('#nav').innerHTML=`<button data-m="" class="${st.m?'':'on'}"><span>Visão geral</span><span class="tag">${I.filter(i=>!REP(i)).length}</span></button><div class="nav-l">Matérias</div>`+M.map(m=>`<button data-m="${esc(m)}" class="${st.m===m?'on':''}"><span>${esc(m)}</span><span class="tag">${cnt(m)}</span></button>`).join('')}
 function meu(i){return `<b class="${i.s}">${SIT[i.s]}.</b>${hl(i.c)}${(i.f&&i.f.length)||i.b==='conhecimento'?`<div class="rf">${(i.f||[]).map(x=>`<span class="code">${esc(x)}</span>`).join('')}${i.b==='conhecimento'?'<span class="nc" title="Comentário escrito sem consulta a fonte oficial ou ao seu material: confira antes de decorar">sem fonte conferida</span>':''}</div>`:''}`}
 const lnk=x=>`<li><a target="_blank" rel="noopener" href="${esc(x[1])}">${esc(x[0])}</a></li>`;
 function qz(i){const q=D.qs[i.id];if(!q)return '';const g=q.length>1100;return `<div class="cm qs"><span class="src">Questões de concurso</span><div class="dod ${g?'cut':''}">${hl(q)}</div>${g?'<button class="lk" data-dodx>Ler tudo</button>':''}</div>`}
@@ -190,7 +189,7 @@ if(st.m)return row+A[st.m].map(a=>{const l=L.filter(i=>i.a===a);return l.length?
 return row+M.map(m=>{const l=L.filter(i=>i.m===m);return l.length?grp(m,l,m,true):''}).join('')}
 function grp(t,l,k){l=[...l].sort(cmp[st.o]);const o=!closed.has(k);return `<section class="card as ${o?'open':''}" data-k="${esc(k)}"><button aria-expanded="${o}"><span class="car">›</span><h2>${esc(t)}</h2><span class="tag">${l.length}</span></button><div class="body">${l.map(item).join('')}</div></section>`}
 function render(full=true){if(full){nav();$('#app').innerHTML=head()+'<div id="ls" class="wrap" style="margin:0;max-width:none"></div>'}$('#ls').innerHTML=list()}
-function go(m){if(fila)idx();fila=false;st.m=m||null;document.body.classList.remove('nav-open');render();scrollTo(0,0);try{history.replaceState(null,'','#'+encodeURIComponent(m||''))}catch{}}
+function go(m){st.m=m||null;document.body.classList.remove('nav-open');render();scrollTo(0,0);try{history.replaceState(null,'','#'+encodeURIComponent(m||''))}catch{}}
 let tm;document.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;clearTimeout(tm);tm=setTimeout(()=>render(false),160)}const a=e.target.closest('.nt');if(a){const id=a.closest('.it').dataset.id;if(e.target.value.trim())notes[id]=e.target.value;else delete notes[id];LS.set('ep-st-notas',notes)}});
 document.addEventListener('change',e=>{if(e.target.id==='s'){st.s=e.target.value;render(false)}if(e.target.id==='o'){st.o=e.target.value;render(false)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target.id==='scrim')return document.body.classList.remove('nav-open');if(!b)return;
@@ -204,86 +203,13 @@ if(b.classList.contains('ck')){const a=b.closest('.it'),id=a.dataset.id;read[id]
 if('n' in b.dataset){const n=$('.nt',b.closest('.it'));n.hidden=!n.hidden;if(!n.hidden)$('textarea',n).focus();return}
 const s=b.parentElement;if(s.classList.contains('as')){const o=s.classList.toggle('open');b.setAttribute('aria-expanded',o);o?closed.delete(s.dataset.k):closed.add(s.dataset.k)}});
 try{const h=decodeURIComponent(location.hash.slice(1));if(M.includes(h))st.m=h}catch{}
-/* ===== Fila do Buscador: você abre e copia; aqui só acontece o que é local (separar, encaixar, salvar) ===== */
-const DK='ep-st-dod',PK='ep-st-pulos';
+/* comentários já guardados neste navegador */
+const DK='ep-st-dod';
 for(const [k,v] of Object.entries(LS.get(DK,{}))){if(typeof v!=='string'||D.qs[k])continue;const b=D.dod[k],p=v.search(/(Veja )?como (o tema |o assunto |tema )?(já )?(foi cobrado|caiu)/i);if(p>=0&&v.length<60000&&!/mso/.test(v)&&!(b&&b.includes(v.slice(p,p+160).trim().slice(0,120))))D.qs[k]=v.slice(p).trim()}
-let dod=Object.fromEntries(Object.entries(Object.assign({},LS.get(DK,{}),D.dod||{})).filter(([k,v])=>!/^Livro:/.test(v)&&!(D.semdod.includes(k)&&/^Como (o tema|já) (já )?foi cobrado/.test(v)))),pul=Object.assign(LS.get(PK,{}),Object.fromEntries((D.semdod||[]).map(k=>[k,1]))),fila=false,cur=null,aberta=null,aviso=null,undo=null,ff={t:'all',m:'',b:'all'};
-const SN=i=>i.id.split(' ');
-const UN=(()=>{const o={};I.filter(i=>!i.sm).forEach(i=>{const a=SN(i),k=i.t==='sumula'?i.id:'E '+a[1].split('/')[0];(o[k]??={k,t:i.t,l:[],v:0,m:i.m,u:i.t==='sumula'?(D.bus[i.id]?D.bus[i.id][0][1]:D.blog[i.id]?D.blog[i.id].l[0][1]:i.u):(D.edurl[a[1].split('/')[0]]||'https://buscadordizerodireito.com.br/teses')}).l.push(i);o[k].v+=i.v});
- return Object.values(o).map(u=>{u.top=Math.max(...u.l.map(i=>i.v));u.sf=u.l.some(i=>i.b==='conhecimento');u.n=u.t==='sumula'?u.l[0].r:'Edição '+u.k.slice(2)+' · '+u.l[0].ed;u.direto=u.t==='sumula'?/jurisprudencia\/\d+|numero=|www\.dizerodireito/.test(u.u):!/\/teses$/.test(u.u);return u})
- .sort((a,b)=>((b.top>=5)-(a.top>=5))||(a.top>=5?(b.sf-a.sf):0)||b.v-a.v)})();
-const falta=u=>u.l.filter(i=>!dod[i.id]&&!pul[i.id]);
-const uOk=u=>(ff.t==='all'||u.t===ff.t)&&(!ff.m||u.l.some(i=>i.m===ff.m))&&(ff.b==='all'||(ff.b==='sf'?u.sf:u.top>=5));
-const pend=()=>UN.filter(u=>uOk(u)&&falta(u).length);
-function salvaD(){try{localStorage.setItem(DK,JSON.stringify(dod));localStorage.setItem(PK,JSON.stringify(pul));return true}catch(e){aviso=['no','<b>O navegador não conseguiu salvar.</b> Clique agora em “Salvar material completo” para não perder o que já colou.'];return false}}
-const lin=s=>s.replace(/\r/g,'').replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
-/* corta menu, rodapé e propaganda quando a pessoa copia a página inteira */
-function limpaPag(s){s=lin(s);let a=s.search(/^\s*Coment[áa]rios do julgado\s*$/im);if(a>=0)s=s.slice(a).replace(/^\s*Coment[áa]rios do julgado\s*/i,'');
- const f=s.search(/^\s*(Como o tema j[áa] caiu em concursos|Quer ver o conte[úu]do completo\??|Como citar (esse|este) texto|Encontrou algum erro|Itens semelhantes em|Conhe[çc]a a nossa miss[ãa]o)/im);if(f>=0)s=s.slice(0,f);
- return s.replace(/^\s*(A \+ ?A -.*|Copiar conte[úu]do|Fa[çc]a uma nova pesquisa)\s*$/gim,'').replace(/\n{3,}/g,'\n\n').trim()}
-const pal=s=>norm(s).replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2);
-function sim(a,b){const x=pal(a).slice(0,14),y=new Set(pal(b).slice(0,26));return x.length?x.filter(w=>y.has(w)).length/x.length:0}
-/* tira do começo do bloco o próprio enunciado, que já aparece no material */
-function semEnun(tx,i){let p=tx.split(/\n\s*\n|\n/).map(x=>x.trim()).filter(Boolean),n=0;while(p.length&&n<4&&(/^S[úu]mula (Vinculante )?\d+/i.test(p[0])&&p[0].length<60||/^Origem: ST[FJ]/i.test(p[0])||/^S[úu]mulas do STF e STJ por assunto/i.test(p[0]))){p.shift();n++}
- if(p.length&&sim(i.e,p[0].replace(/^(S[úu]mula[^:]{0,40}:|\d{1,2}\s*[).–-])\s*/i,''))>=.7&&p[0].length<i.e.length*1.6+40)p.shift();return p.join('\n\n')}
-function numSum(s){const m=s.slice(0,1500).match(/S[úu]mula\s+(Vinculante\s+)?(?:n[.º°]*\s*)?(\d+)\s*[-–\/]?\s*(?:d[oe]\s+)?(STF|STJ|TSE)?/i);if(!m)return null;return m[1]?'S SV '+m[2]:m[3]?'S '+m[3].toUpperCase()+' '+m[2]:null}
-function numEd(s){const m=s.slice(0,2500).match(/EDI[ÇC][ÃA]O\s*N?\.?\s*[º°]?\s*(\d+)/i);return m?'E '+m[1]:null}
-function parteEd(s,u){const L=[];const re=/(^|\n)[ \t]*(\d{1,2})[ \t]*[).–-][ \t]*(?=\S)/g;let m;while(m=re.exec(s))L.push({n:+m[2],a:m.index+m[1].length,b:re.lastIndex});
- L.forEach((c,x)=>c.fim=L[x+1]?L[x+1].a:s.length);
- const out={},pos={};u.l.forEach(i=>{const n=+SN(i)[1].split('/')[1];let best=null,bs=.5;L.forEach(c=>{if(c.n===n){const q=sim(i.e,s.slice(c.b,Math.min(c.fim,c.b+600)));if(q>bs){bs=q;best=c}}});if(best){best.ok=1;pos[n]={c:best,i}}});
- /* itens "1) 2) 3)" de listas dentro de um comentário não são teses novas */
- const um=L.find(c=>c.n===1);L.forEach((c,x)=>{const p=L[x-1];c.lista=!c.ok&&((c.n===1&&c!==um)||!!(p&&p.lista&&p.n===c.n-1))});
- const cab=Object.values(pos).map(p=>p.c.a);
- Object.keys(pos).map(Number).forEach(n=>{const st=pos[n].c;let fim=Math.min(s.length,...cab.filter(a=>a>st.a));if(!pos[n+1]){const k=L.filter(c=>c.n===n+1&&c.a>st.a&&c.a<fim);const nx=k.find(c=>!c.lista)||k[k.length-1];if(nx)fim=nx.a}
-  out[pos[n].i.id]=semEnun(s.slice(st.b,fim).trim(),pos[n].i)});return out}
-/* recebe o texto colado e decide onde encaixar */
-function recebe(txt){txt=lin(txt||'');if(txt.length<20){aviso=['no','<b>Não havia texto copiado.</b> No Buscador, clique em “Copiar conteúdo” ou selecione a página toda (Ctrl+A, Ctrl+C) e volte aqui.'];return false}
- let u=cur;const id=numSum(txt),ed=numEd(txt);const antes={d:{...dod},p:{...pul}};
- if(ed&&(!u||u.t==='tese'||!id)){const o=UN.find(x=>x.k===ed);if(o)u=o;else if(u&&u.t==='tese'){aviso=['no','<b>O texto é da '+esc(ed.replace('E ','Edição '))+'</b>, que não está neste material. Nada foi salvo.'];return false}}
- else if(id&&u&&u.t==='sumula'&&id!==u.k){const lim=txt.slice(0,160);if(numSum(lim)===id){const o=UN.find(x=>x.k===id);if(o)u=o;else{aviso=['no','<b>O texto parece ser de outra súmula</b> ('+esc(id.slice(2))+'), que não está neste material. Nada foi salvo.'];return false}}}
- if(!u)return false;const pago=/Quer ver o conte[úu]do completo/i.test(txt);
- const ok=[],vaz=[];
- if(u.t==='sumula'){const c=semEnun(limpaPag(txt),u.l[0]);if(c.length>30){dod[u.k]=c;delete pul[u.k];ok.push(u.l[0])}else vaz.push(u.l[0])}
- else{const r=parteEd(limpaPag(txt),u);u.l.forEach(i=>{const c=r[i.id];if(c&&c.length>30){dod[i.id]=c;delete pul[i.id];ok.push(i)}else if(c!==undefined&&!pago){pul[i.id]=1;vaz.push(i)}});
-  if(!ok.length&&!vaz.length){dod=antes.d;pul=antes.p;aviso=['no',pago?'<b>A página veio cortada para assinantes.</b> Entre com o seu login no Buscador e copie de novo.':'<b>Não achei as teses desta edição no texto colado.</b> Confira se copiou a página da edição '+esc(u.k.slice(2))+' inteira.'];return false}}
- if(pago&&u.t==='tese'&&falta(u).length){aviso=['no','<b>Salvei '+ok.length+' de '+u.l.length+', mas a página veio cortada para assinantes.</b> Entre com o seu login e copie de novo.'];salvaD();cur=u;return false}
- if(u.t==='sumula'&&!ok.length){aviso=['no',pago?'<b>A página veio cortada para assinantes.</b> Entre com o seu login no Buscador e copie de novo.':'<b>Só veio o enunciado, sem comentário.</b> Se a página não tiver comentário mesmo, clique em “Não tem comentário lá”.'];return false}
- undo=antes;if(!salvaD())return false;
- const sit=ok.filter(i=>{const h=norm(dod[i.id]).slice(0,600);return i.s==='valida'&&/(sumula|tese|entendimento)[^.]{0,40}(superad|cancelad)/.test(h)&&!/nao (foi|esta|se encontra) (superad|cancelad)/.test(h)});
- aviso=[sit.length?'no':'ok','<b>'+esc(u.n)+': '+(u.t==='sumula'?'comentário salvo.':ok.length+' de '+u.l.length+' teses com comentário salvo.')+'</b>'+(vaz.length&&u.t==='tese'?' Sem comentário no Buscador: '+vaz.map(i=>'tese '+SN(i)[1].split('/')[1]).join(', ')+'; mantive o meu.':'')+(sit.length?' O texto fala em superação ou cancelamento, e aqui a situação está como válida: '+sit.map(i=>esc(i.r)).join(', ')+'. Confira.':'')+(pago?' Atenção: a página mostra aviso de assinante, então parte do conteúdo pode ter ficado de fora.':'')+' <br><span style="color:var(--muted)">'+esc((dod[(ok[0]||{}).id]||'').slice(0,220))+'…</span>'];
- cur=u;return true}
-function abre(u){if(!u)return;aberta=u.k;window.open(u.u,'buscador_dod')}
-function prox(){const p=pend();if(cur&&falta(cur).length)return cur;cur=p[0]||null;return cur}
-async function colar(eabre){let t;try{t=await navigator.clipboard.readText()}catch(e){aviso=['no','<b>O navegador não liberou a leitura da área de transferência.</b> Aperte Ctrl+V aqui nesta tela, que dá no mesmo.'];return rFila()}
- if(recebe(t)){cur=null;prox();if(eabre)abre(cur)}rFila();scrollTo(0,0)}
-document.addEventListener('paste',e=>{if(!fila||/INPUT|TEXTAREA/.test(e.target.tagName))return;e.preventDefault();if(recebe(e.clipboardData.getData('text/plain'))){cur=null;prox()}rFila()});
-function rFila(){nav();prox();const p=pend(),done=I.filter(i=>dod[i.id]).length,u=cur,top5=I.filter(i=>i.v>=5),t5=top5.filter(i=>dod[i.id]||pul[i.id]).length;
- $('#app').innerHTML=`<section class="card"><h1>Copiar comentários do Buscador</h1><p class="sub">${done} de ${I.length} itens já com o comentário do Dizer o Direito · nas que caíram 5 vezes ou mais: ${t5} de ${top5.length}</p><div class="meter"><i style="width:${100*done/I.length}%"></i></div>
-<ol class="steps"><li>Entre com o seu login no <a href="https://buscadordizerodireito.com.br/login" target="_blank" rel="noopener">Buscador</a> neste mesmo navegador.</li><li><b>Abrir no Buscador.</b> Na página da súmula, clique em “Copiar conteúdo”. Na página de teses, use Ctrl+A e Ctrl+C: uma cópia serve para todas as teses da edição.</li><li>Volte e clique em <b>Colar e abrir a próxima</b>. O texto vai para o lugar certo e a página seguinte já abre.</li></ol>
-<div class="fl-top"><select class="in" id="f-b" aria-label="Prioridade"><option value="all">Todas, mais cobradas primeiro</option><option value="top">Só as que caíram 5x ou mais</option><option value="sf">Só as sem fonte conferida</option></select><select class="in" id="f-t" aria-label="Tipo"><option value="all">Súmulas e teses</option><option value="sumula">Só súmulas</option><option value="tese">Só teses (por edição)</option></select><select class="in" id="f-m" aria-label="Matéria"><option value="">Todas as matérias</option>${M.map(m=>`<option ${ff.m===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div></section>
-${aviso?`<div class="msg ${aviso[0]}" role="status">${aviso[1]}${undo&&aviso[0]==='ok'?' <button class="lk" data-f="undo">Desfazer</button>':''}</div>`:''}
-${u?`<section class="card now"><div class="hd"><strong>${esc(u.n)}</strong><span class="bd">${u.v}x em provas</span>${u.sf?'<span class="nc">sem fonte conferida</span>':''}${u.direto?'':'<span class="nc">sem link direto: procure '+(u.t==='tese'?'a edição na lista':'a súmula na busca')+'</span>'}</div><div class="bts">${aberta===u.k?`<button class="btn pri" data-f="colar">Colar e abrir a próxima</button><button class="btn" data-f="abrir">Abrir de novo</button>`:`<button class="btn pri" data-f="abrir">Abrir no Buscador</button><button class="btn" data-f="colar">Colar e abrir a próxima</button>`}</div>${u.t==='sumula'?`<div class="en" style="margin-top:14px">${esc(u.l[0].e)}</div>`:u.l.map(i=>`<div class="en" style="font-size:13.5px">${dod[i.id]?'<span style="color:var(--ok)">✓</span> ':''}<b>Tese ${SN(i)[1].split('/')[1]}.</b> ${esc(i.e)}</div>`).join('')}
-<div class="bts" style="margin-top:8px"><button class="btn sm" data-f="so">Só colar</button><button class="btn sm" data-f="sem">Não tem comentário lá</button><button class="btn sm" data-f="depois">Deixar para depois</button></div></section>`:`<section class="card"><p class="sub" style="margin:0"><b style="color:var(--fg)">Nada pendente com esses filtros.</b> Salve o material completo no botão desta página.</p></section>`}
-<section class="card"><div class="hd" style="margin-bottom:6px"><strong>Guardar</strong></div><p class="sub">O que você cola fica salvo neste navegador. No fim de cada sessão, salve o material completo: é uma cópia deste arquivo já com os comentários dentro.</p><div class="bts"><button class="btn" data-f="html" ${done?'':'disabled'}>Salvar material completo</button><button class="btn sm" data-f="bk">Baixar backup</button><button class="btn sm" data-f="rs">Restaurar backup</button><input type="file" id="rsf" accept=".json" hidden></div><p class="sub" style="margin-top:10px">Os comentários são do Dizer o Direito, para uso só seu. Não compartilhe nem publique o arquivo que os contém.</p></section>
-${p.length>1?`<section class="card"><div class="hd" style="margin-bottom:4px"><strong>Próximas</strong><span class="tag">${p.length}</span></div>${p.filter(x=>x!==u).slice(0,12).map(x=>`<button class="nx-l" data-u="${esc(x.k)}"><b>${esc(x.t==='sumula'?x.n:'Edição '+x.k.slice(2))}</b><span>${esc(x.t==='sumula'?x.l[0].e:x.l[0].ed)}</span><b>${x.v}x</b></button>`).join('')}</section>`:''}`;
- $('#f-b').value=ff.b;$('#f-t').value=ff.t}
-function baixa(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
-function salvaHtml(){const d=JSON.stringify({...D,dod}).replace(/<\//g,'<\\/');const h=ORIG.replace(/(<script id="DATA" type="application\/json">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+d+b);baixa('Sumulas e Teses Mais Cobradas - com Dizer o Direito.html',h,'text/html')}
-document.addEventListener('change',e=>{const m={'f-b':'b','f-t':'t','f-m':'m'}[e.target.id];if(m){ff[m]=e.target.value;cur=null;rFila()}
- if(e.target.id==='rsf'&&e.target.files[0])e.target.files[0].text().then(t=>{const j=JSON.parse(t);if(!j.dod)throw 0;Object.assign(dod,j.dod);Object.assign(notes,j.notas||{});Object.assign(read,j.lidas||{});Object.assign(pul,j.pulos||{});LS.set('ep-st-notas',notes);LS.set('ep-st-lidas',read);aviso=['ok','<b>Backup restaurado.</b>'];salvaD();rFila()}).catch(()=>{aviso=['no','<b>Este arquivo não é um backup deste material.</b>'];rFila()})});
+let dod=Object.fromEntries(Object.entries(Object.assign({},LS.get(DK,{}),D.dod||{})).filter(([k,v])=>!/^Livro:/.test(v)&&!(D.semdod.includes(k)&&/^Como (o tema|já) (já )?foi cobrado/.test(v))));
+function salvaD(){try{localStorage.setItem(DK,JSON.stringify(dod));return true}catch{return false}}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if('dodx' in b.dataset){const x=b.closest('.cm').querySelector('.dod');const c=x.classList.toggle('cut');b.textContent=c?'Ler tudo':'Recolher';return}
- if('fila' in b.dataset){fila=true;st.m=null;aviso=null;document.body.classList.remove('nav-open');rFila();scrollTo(0,0);return}
- if(b.dataset.u){cur=UN.find(x=>x.k===b.dataset.u);aviso=null;rFila();scrollTo(0,0);return}
- const f=b.dataset.f;if(!f)return;
- if(f==='abrir'){abre(cur);rFila()}
- if(f==='colar')colar(true);if(f==='so')colar(false);
- if(f==='sem'){undo={d:{...dod},p:{...pul}};falta(cur).forEach(i=>pul[i.id]=1);salvaD();aviso=['ok','<b>'+esc(cur.n)+':</b> mantive o meu comentário.'];cur=null;rFila()}
- if(f==='depois'){const i=UN.indexOf(cur);UN.push(UN.splice(i,1)[0]);cur=null;aviso=null;rFila()}
- if(f==='undo'&&undo){dod=undo.d;pul=undo.p;undo=null;salvaD();aviso=null;cur=null;rFila()}
- if(f==='html')salvaHtml();
- if(f==='bk')baixa('backup-sumulas-e-teses.json',JSON.stringify({dod,notas:notes,lidas:read,pulos:pul}),'application/json');
- if(f==='rs')$('#rsf').click()});
+ if('dodx' in b.dataset){const x=b.closest('.cm').querySelector('.dod');const c=x.classList.toggle('cut');b.textContent=c?'Ler tudo':'Recolher';return}});
 idx();render();
 </script>
 <script src="cofre.js"></script>

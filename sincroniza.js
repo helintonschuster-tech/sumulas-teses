@@ -14,7 +14,7 @@ async function sinc(){if(indo||!C.valido())return pinta();indo=true;diz('Sincron
   const a=agora(),j=junta(base,a,r);if(!id||!ig(j,r))id=(await C.envia(C.PRO,JSON.stringify(j),'application/json',id)).id;
   const d2=agora(),fim=junta(a,d2,j);
   if(!ig(fim,d2)){troca(read,fim.l);troca(notes,fim.n);for(const k of Object.keys(dif()))if(!(k in fim.d)){if((D.dod||{})[k])dod[k]=D.dod[k];else delete dod[k]}Object.assign(dod,fim.d);LS.set('ep-st-lidas',read);LS.set('ep-st-notas',notes);if(Object.keys(fim.d).length)salvaD();
-    if(!/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||'')&&!fila){const y=scrollY;render();scrollTo(0,y)}}
+    if(!/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||'')){const y=scrollY;render();scrollTo(0,y)}}
   base=j;LS.set(B,base);
   const f=await C.acha(C.MAT),lc=await C.local();if(f&&lc&&f.modifiedTime!==lc.mod&&mat!==f.modifiedTime){mat=f.modifiedTime;await C.material();diz('Há material novo.');q('c-y').textContent='Abrir o novo';indo=false;q('c-y').dataset.n=1;return}
   diz('Sincronizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.')
