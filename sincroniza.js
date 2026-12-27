@@ -8,7 +8,7 @@ const ig=(a,b)=>{const o=x=>JSON.stringify(Object.keys(x).sort().map(k=>[k,x[k]]
 const junta=(b,a,r)=>Object.fromEntries(['l','n','d'].map(p=>{const o={};for(const k of new Set([...Object.keys(a[p]||{}),...Object.keys(r[p]||{})])){const A=(a[p]||{})[k],Bv=(b[p]||{})[k],R=(r[p]||{})[k],v=A!==Bv?A:R;if(v)o[k]=v}return[p,o]}));
 const troca=(o,n)=>{for(const k of Object.keys(o))if(!(k in n))delete o[k];Object.assign(o,n)};
 function pinta(){const ok=C.valido();q('c-m').textContent=C.G.email||'';q('c-y').textContent=ok?'Sincronizar':'Entrar com Google';q('c-y').className=ok?'':'p';if(!indo&&!ok)diz(ig(agora(),base)?(C.G.le||C.G.nao?'Material salvo neste aparelho.':'Entre com o Google para o material se atualizar sozinho.'):'Há mudanças só neste aparelho.')}
-async function sinc(){if(indo||!C.valido())return pinta();indo=true;diz('Sincronizando…');try{
+async function sinc(){if(indo||!C.valido())return pinta();indo=true;await window.pronto;diz('Sincronizando…');try{
   if(!id){const f=await C.acha(C.PRO);id=f&&f.id}
   let r={l:{},n:{},d:{}};if(id)try{r={...r,...await(await C.baixa(id)).json()}}catch(e){if(e.status!==404)throw e;id=null}
   const a=agora(),j=junta(base,a,r);if(!id||!ig(j,r))id=(await C.envia(C.PRO,JSON.stringify(j),'application/json',id)).id;

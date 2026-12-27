@@ -79,7 +79,7 @@ function pedacos(t){const F=limpa(t).split(/\n+/).map(x=>fala(x).replace(X('\\b(
  const o=[];for(const f of F){const u=o.length-1;if(u>=0&&o[u].length+f.length<700)o[u]+=' '+f.trim();else o.push(f.trim())}return o}
 /* texto de um bloco da tela, sem título, botões, códigos e blocos fechados dentro dele */
 function corpo(b){const nt=b.closest('.nt');if(nt)return $('textarea',nt).value;
- const c=(b.closest('details')&&b.closest('summary')?b.closest('details'):b.closest('.cm')).cloneNode(true),semf=!!c.querySelector(':scope>.rf .nc,:scope>.dt>.rf .nc');
+ const c=(b.closest('details')&&b.closest('summary')?b.closest('details'):b.closest('.cm,.rm,.cs,.suc')).cloneNode(true),semf=!!c.querySelector(':scope>.rf .nc,:scope>.dt>.rf .nc');
  c.querySelectorAll('.src,summary,button,details,.rf,.nc').forEach(x=>x.remove());
  const l=c.querySelector('.lk2');if(l){const so=c.cloneNode(true);so.querySelector('.lk2').remove();if(so.textContent.trim())l.remove()}
  c.querySelectorAll('br,p,li,div').forEach(x=>x.nodeName==='BR'?x.replaceWith('\n'):(x.prepend('\n'),x.append('\n')));return(semf?'Sem fonte conferida.\n':'')+c.textContent}
@@ -160,15 +160,19 @@ function vai(p){const a=document.querySelector('.it.tocando'),r=a&&a.getBounding
 // fim do comentário: volta à sequência, no item seguinte se o comentário era do item que tocava
 function retorna(){const v=volta,id=atual().id;volta=null;fila=v.fila;seq=true;const p=fila[v.pos].id===id?v.pos+1:v.pos;if(p<fila.length)return vai(p);pos=v.pos;para();parte=0;est='fim';mostra()}
 function passo(d){if(!tem(d))return;if(!bloco())return vai(pos+d);if(d>0&&parte>=atual()._t.length-1)return retorna();parte+=d;frase=0;toca()}
-function leBloco(b){const a=b.closest('.it'),i=I.find(x=>x.id===a.dataset.id),k=b.dataset.ler;
+function leBloco(b){const a=b.closest('.it'),i=acha(a.dataset.id),k=b.dataset.ler;
  if(window.lendo===k){if(est==='tocando'||est==='carregando')return pausa();if(est==='pausado'&&!aviso)return retoma()}
  const t=pedacos(corpo(b)),n=b.dataset.n2;if(!t.length){para();fila=[{...i,_k:k,_t:[{p:n,t:''}]}];pos=parte=0;est='fim';mostra();$('#tts-s').textContent='Não há texto para ler aqui.';return}
  if(seq&&fila.length>1&&est!=='fim')volta={fila,pos};fila=[{...i,_k:k,_t:t.map(x=>({p:n,t:x}))}];seq=false;solta();frase=0;pos=parte=0;toca()}
 function pausa(){if(est==='tocando'&&au.src&&!ut){est='pausado';au.pause()}else{para();est='pausado'}mostra()}
 function retoma(){if(est==='pausado'&&!aviso&&!ut&&au.src&&au.src!==SIL&&au.currentTime>0&&!au.ended&&(motor()||{}).t==='ms'){est='tocando';au.play().catch(()=>falha(Error('toque')));mostra()}else toca()}
 const meu=()=>est==='tocando'&&!ut&&au.src!==SIL;au.onended=()=>{if(meu())avanca()};au.onpause=()=>{if(meu()&&au.paused&&!au.ended){est='pausado';mostra()}};au.onerror=()=>{if(meu())falha(Error('vazio'))};
-function comeca(ids,p,s){volta=null;fila=ids.map(id=>I.find(x=>x.id===id)).filter(Boolean);seq=s;solta();vai(p)}
-function naTela(){const d=[...document.querySelectorAll('#ls .it')].map(x=>x.dataset.id);
+function comeca(ids,p,s){volta=null;fila=ids.map(id=>acha(id)).filter(Boolean);seq=s;solta();vai(p)}
+/* cartões das abas novas: nome, depois o texto em pedaços */
+const NV8={};function acha(id){const i=I.find(x=>x.id===id);if(i)return i;if(NV8[id])return NV8[id];const e=EX[id];if(!e)return null;
+ const x=e.rv?'Dispositivo revogado. '+(e.an||e.x)+(e.su||[]).map(s=>'\nRegra atual: '+s.r+'.\n'+s.x).join(''):e.b==='doutrina'?e.co+'\n'+e.x.replace(/[#*]+/g,''):e.b==='informativo'?e.nt.map(n=>n[1]).join('\n'):e.x,t=pedacos(x);
+ return NV8[id]={id,r:e.r,t:e.b,s:'valida',e:x,c:'',_t:[{p:'texto',t:fim(fala(e.r))+' '+(t[0]||'')},...t.slice(1).map(t=>({p:'texto',t}))]}}
+function naTela(){if(novaAba())return ids8.slice();const d=[...document.querySelectorAll('#ls .it')].map(x=>x.dataset.id);
  // na visão geral a tela só mostra as 10 mais cobradas: "Ouvir todos" lê tudo, na ordem do livro
  if(document.querySelector('#ls .ov'))return M.flatMap(m=>A[m].flatMap(a=>I.filter(i=>i.m===m&&i.a===a&&pass(i)).sort(cmp[st.o]).map(i=>i.id)));return d}
 async function guardaChave(k){k=k.trim();if(!/^[\w-]{20,}$/.test(k))return fala2('Isso não parece uma chave do Azure. Copie a “Chave 1” inteira.');solta();fala2('Conferindo com a Microsoft…');
